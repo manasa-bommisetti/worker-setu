@@ -1,0 +1,138 @@
+[
+ {
+  "id": 1,
+  "name": "Ramu",
+  "skill": "mason",
+  "town": "Guntur",
+  "daily_rate": 900,
+  "phone": "98480 10000"
+ },
+ {
+  "id": 2,
+  "name": "Venkat",
+  "skill": "mason",
+  "town": "Guntur",
+  "daily_rate": 850,
+  "phone": "98480 10007"
+ },
+ {
+  "id": 3,
+  "name": "Srinu",
+  "skill": "mason",
+  "town": "Tenali",
+  "daily_rate": 800,
+  "phone": "98480 10014"
+ },
+ {
+  "id": 4,
+  "name": "Nagaraju",
+  "skill": "mason",
+  "town": "Vijayawada",
+  "daily_rate": 950,
+  "phone": "98480 10021"
+ },
+ {
+  "id": 5,
+  "name": "Prasad",
+  "skill": "mason",
+  "town": "Guntur",
+  "daily_rate": 880,
+  "phone": "98480 10028"
+ },
+ {
+  "id": 6,
+  "name": "Lakshmi",
+  "skill": "helper",
+  "town": "Guntur",
+  "daily_rate": 600,
+  "phone": "98480 10035"
+ },
+ {
+  "id": 7,
+  "name": "Durga",
+  "skill": "helper",
+  "town": "Guntur",
+  "daily_rate": 580,
+  "phone": "98480 10042"
+ },
+ {
+  "id": 8,
+  "name": "Raju",
+  "skill": "helper",
+  "town": "Mangalagiri",
+  "daily_rate": 600,
+  "phone": "98480 10049"
+ },
+ {
+  "id": 9,
+  "name": "Satish",
+  "skill": "helper",
+  "town": "Tenali",
+  "daily_rate": 550,
+  "phone": "98480 10056"
+ },
+ {
+  "id": 10,
+  "name": "Kiran",
+  "skill": "helper",
+  "town": "Guntur",
+  "daily_rate": 620,
+  "phone": "98480 10063"
+ },
+ {
+  "id": 11,
+  "name": "Babu",
+  "skill": "painter",
+  "town": "Guntur",
+  "daily_rate": 800,
+  "phone": "98480 10070"
+ },
+ {
+  "id": 12,
+  "name": "Suresh",
+  "skill": "painter",
+  "town": "Vijayawada",
+  "daily_rate": 850,
+  "phone": "98480 10077"
+ },
+ {
+  "id": 13,
+  "name": "Mohan",
+  "skill": "electrician",
+  "town": "Guntur",
+  "daily_rate": 1000,
+  "phone": "98480 10084"
+ },
+ {
+  "id": 14,
+  "name": "Ravi",
+  "skill": "electrician",
+  "town": "Tenali",
+  "daily_rate": 950,
+  "phone": "98480 10091"
+ },
+ {
+  "id": 15,
+  "name": "Anil",
+  "skill": "plumber",
+  "town": "Guntur",
+  "daily_rate": 900,
+  "phone": "98480 10098"
+ },
+ {
+  "id": 16,
+  "name": "Naresh",
+  "skill": "carpenter",
+  "town": "Narasaraopet",
+  "daily_rate": 900,
+  "phone": "98480 10105"
+ },
+ {
+  "id": 17,
+  "name": "Hari",
+  "skill": "welder",
+  "town": "Vijayawada",
+  "daily_rate": 1000,
+  "phone": "98480 10112"
+ }
+]

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worker Setu · వర్కర్ సేతు</title>
+<style>
+  :root { --bg:#faf7f2; --card:#fff; --ink:#1d2330; --muted:#6b7280; --accent:#0f766e; --warn:#b45309; --line:#e5e1d8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181f; --card:#1d232d; --ink:#eef1f5; --muted:#9aa4b2; --accent:#2dd4bf; --warn:#fbbf24; --line:#2b3340; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Noto Sans Telugu", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  #mic { width:72px; height:72px; border-radius:50%; border:none; background:var(--accent); color:#fff; font-size:30px; cursor:pointer; }
+  #mic.on { background:#dc2626; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  select, button.go { font-size:1rem; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  button.go { background:var(--accent); color:#fff; border:none; cursor:pointer; }
+  textarea { width:100%; min-height:84px; margin-top:12px; font-size:1.05rem; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-family:inherit; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .chip { font-size:.85rem; padding:6px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; }
+  .tags span { display:inline-block; margin:0 8px 6px 0; padding:4px 10px; border-radius:999px; background:var(--bg); border:1px solid var(--line); font-size:.9rem; }
+  .worker { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid var(--line); }
+  .worker:first-of-type { border-top:none; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .warn { color:var(--warn); }
+  #status { min-height:1.2em; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Worker Setu · వర్కర్ సేతు</h1>
+  <p class="sub">మాట్లాడండి, పని వాళ్ళను వెతకండి · Speak to find workers for your job</p>
+
+  <div class="card">
+    <div class="row">
+      <button id="mic" aria-label="Start speaking" title="Tap and speak">🎤</button>
+      <div>
+        <label for="lang" class="muted">భాష / Language</label><br>
+        <select id="lang">
+          <option value="te-IN">తెలుగు (Telugu)</option>
+          <option value="en-IN">English (India)</option>
+        </select>
+      </div>
+      <button class="go" id="go">వెతుకు · Find workers</button>
+    </div>
+    <div id="status" class="muted"></div>
+    <textarea id="text" placeholder="ఇక్కడ మీ మాటలు కనిపిస్తాయి, లేదా టైప్ చేయండి · Your words appear here, or type"></textarea>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SAMPLES = [
+  "రేపు ఉదయం గుంటూరులో ముగ్గురు మేస్త్రీలు, ఇద్దరు కూలీలు కావాలి, రోజుకు 800 రూపాయలు",
+  "ఎల్లుండి సాయంత్రం విజయవాడలో ఒక ఎలక్ట్రీషియన్ కావాలి",
+  "I need 3 masons and 2 helpers in Tenali tomorrow morning, 800 rupees a day"
+];
+SAMPLES.forEach((s) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = s.length > 48 ? s.slice(0, 48) + "…" : s;
+  b.onclick = () => { $("text").value = s; submit(); };
+  $("chips").appendChild(b);
+});
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+if (!SR) {
+  $("status").textContent = "ఈ బ్రౌజర్‌లో వాయిస్ లేదు (Chrome వాడండి). Voice not supported here; use Chrome, or type below.";
+  $("mic").disabled = true;
+} else {
+  rec = new SR();
+  rec.interimResults = true; rec.continuous = false;
+  rec.onresult = (e) => {
+    let txt = "";
+    for (const r of e.results) txt += r[0].transcript;
+    $("text").value = txt;
+  };
+  rec.onend = () => { listening = false; $("mic").classList.remove("on"); $("status").textContent = ""; if ($("text").value.trim()) submit(); };
+  rec.onerror = (e) => { $("status").textContent = "Mic error: " + e.error; };
+  $("mic").onclick = () => {
+    if (listening) { rec.stop(); return; }
+    rec.lang = $("lang").value;
+    try { rec.start(); listening = true; $("mic").classList.add("on"); $("status").textContent = "వింటున్నాను… · Listening…"; }
+    catch (err) { $("status").textContent = String(err); }
+  };
+}
+$("go").onclick = submit;
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+
+async function submit() {
+  const text = $("text").value.trim();
+  if (!text) return;
+  $("status").textContent = "…";
+  try {
+    const res = await fetch("/api/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    render(await res.json());
+    $("status").textContent = "";
+  } catch (e) { $("status").textContent = "Server error: " + e; }
+}
+
+function render(data) {
+  const out = $("out"); out.replaceChildren();
+  const p = data.parsed;
+
+  const c1 = el("div", undefined, "card");
+  c1.appendChild(el("strong", "అర్థమైనది · What I understood"));
+  const tags = el("div", undefined, "tags"); tags.style.marginTop = "10px";
+  p.skills.forEach((s) => tags.appendChild(el("span", `${s.te} / ${s.en} × ${s.count}`)));
+  if (p.location) tags.appendChild(el("span", "📍 " + p.location));
+  if (p.day_label) tags.appendChild(el("span", "📅 " + p.day_label + (p.part_of_day ? ", " + p.part_of_day : "") + " (" + p.date + ")"));
+  if (p.wage) tags.appendChild(el("span", "₹" + p.wage + " / day"));
+  c1.appendChild(tags);
+  if (!p.skills.length) c1.appendChild(el("p", "పని రకం అర్థం కాలేదు. మేస్త్రి, కూలీ, పెయింటర్… అని చెప్పండి. · Could not find a job type. Try: mason, helper, painter, electrician, plumber, carpenter, welder.", "warn"));
+  if (!p.location && p.skills.length) c1.appendChild(el("p", "ఊరు చెప్పలేదు · No town mentioned, showing cheapest workers.", "muted"));
+  out.appendChild(c1);
+
+  data.matches.forEach((m) => {
+    const c = el("div", undefined, "card");
+    c.appendChild(el("strong", `${m.te} / ${m.en} — ${m.needed} కావాలి · needed`));
+    m.workers.forEach((w) => {
+      const row = el("div", undefined, "worker");
+      row.appendChild(el("span", `${w.name} · ${w.town}`));
+      row.appendChild(el("span", `₹${w.daily_rate}/day · 📞 ${w.phone}`, "muted"));
+      c.appendChild(row);
+    });
+    if (m.shortfall) c.appendChild(el("p", `${m.shortfall} మంది తక్కువ · ${m.shortfall} fewer available than needed`, "warn"));
+    out.appendChild(c);
+  });
+  out.appendChild(el("p", "Sample data for the prototype. నమూనా డేటా.", "muted"));
+}
+</script>
+</body>
+</html>
